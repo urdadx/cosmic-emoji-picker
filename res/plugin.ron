@@ -1,0 +1,13 @@
+(
+    name: "Emoji",
+    description: "Syntax: emoji <words> or :<words>\nExample: emoji party",
+    query: (
+        regex: "^(?i:emoji|:).*",
+        help: "emoji ",
+        priority: High,
+        isolate_with: "^(?i:emoji|:).*",
+    ),
+    bin: (path: "cosmic-emoji-launcher"),
+    icon: Name("io.github.urdadx.CosmicEmojiPicker"),
+    history: false,
+)

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Emoji Picker
+Comment=Search and copy emoji
+Exec=cosmic-emoji-picker
+Icon=io.github.urdadx.CosmicEmojiPicker
+Terminal=false
+Categories=Utility;
+Keywords=emoji;emoticon;smiley;symbol;
+StartupNotify=false

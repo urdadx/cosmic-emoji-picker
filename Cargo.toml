@@ -1,0 +1,28 @@
+[package]
+name = "cosmic-emoji-picker"
+version = "0.1.0"
+edition = "2021"
+description = "A small native emoji picker for the COSMIC desktop"
+license = "MIT"
+
+[dependencies.libcosmic]
+git = "https://github.com/pop-os/libcosmic.git"
+default-features = false
+features = ["winit", "wayland", "tokio"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "cosmic-emoji-picker"
+path = "src/main.rs"
+
+# The launcher plugin has its own project in launcher/ (no libcosmic).
+
