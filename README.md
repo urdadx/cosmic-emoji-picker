@@ -21,7 +21,7 @@ Tested on Pop!_OS 24.04 with COSMIC.
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    ```
 
-2. Clone and build. The first build compiles libcosmic and can take 20–30 minutes.
+2. Clone and build:
 
    ```bash
    git clone https://github.com/urdadx/cosmic-emoji-picker.git
