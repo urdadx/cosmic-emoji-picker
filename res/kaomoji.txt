@@ -1,0 +1,121 @@
+# Kaomoji offered by the picker and launcher, one per line:
+# <kaomoji><TAB><name>, <more search words>
+(^_^)	smile, happy joy
+(^▽^)	big smile, happy joy laugh
+(＾▽＾)	cheerful, happy smile joy
+(≧▽≦)	excited, happy joy laugh
+(◕‿◕)	cute smile, happy
+(｡◕‿◕｡)	sparkly smile, happy cute
+(*^‿^*)	blushing smile, happy shy
+(￣▽￣)	smug grin, happy
+ヽ(・∀・)ﾉ	yay, happy cheer celebrate
+\(^o^)/	hooray, happy cheer celebrate
+٩(◕‿◕)۶	cheer, happy yay celebrate
+(ﾉ◕ヮ◕)ﾉ*:･ﾟ✧	sparkles, happy magic excited
+(★^O^★)	starry eyed, happy excited
+(*≧ω≦)	squee, happy excited cute
+(´▽`)	content, happy relaxed
+(o^▽^o)	giggle, happy laugh
+ʘ‿ʘ	wide eyed smile, happy surprised
+ツ	smiley, happy
+¯\_(ツ)_/¯	shrug, whatever dunno idk
+┐(￣ヘ￣)┌	shrug annoyed, whatever dunno
+(´・ω・｀)	shobon, sad disappointed
+(´；ω；｀)	crying, sad tears
+(╥﹏╥)	sobbing, sad crying tears
+(ಥ﹏ಥ)	tears, sad crying
+(T_T)	crying, sad tears
+(;_;)	teary, sad crying
+(´-﹏-`；)	worried, sad nervous
+(っ˘̩╭╮˘̩)っ	sulking, sad
+(ノ_<。)	weeping, sad crying
+(._.)	sad stare, sad shy
+m(_ _)m	bow, sorry apologize thanks please
+(シ_ _)シ	deep bow, sorry apologize thanks
+<(_ _)>	polite bow, sorry thanks please
+(￣^￣)ゞ	salute, respect yes sir
+(・_・;)	sweat, nervous awkward
+(^_^;)	nervous smile, awkward sweat
+(-_-;)	uneasy, nervous awkward sweat
+(￣ω￣;)	awkward, nervous sweat
+(⊙_⊙)	stare, surprised shocked
+(°ロ°)	shocked, surprised
+(O_O)	wide eyes, surprised shocked
+Σ(°△°|||)	horrified, shocked surprised scared
+(ﾟДﾟ;)	stunned, surprised shocked
+w(°ｏ°)w	wow, surprised amazed
+(¬_¬)	side eye, suspicious annoyed
+(¬‿¬)	smirk, sly
+(￢_￢)	unimpressed, annoyed suspicious
+(-_-)	deadpan, bored annoyed meh
+(=_=)	tired, bored sleepy meh
+(￣ー￣)	smug, sly
+(ーー;)	frustrated, annoyed
+(╬ Ò﹏Ó)	angry, mad furious
+(ಠ_ಠ)	look of disapproval, angry annoyed
+(╯°□°)╯︵ ┻━┻	table flip, angry rage
+┬─┬ノ(º_ºノ)	put table back, calm
+(ノಠ益ಠ)ノ彡┻━┻	rage flip, angry table
+(｀Д´)	yelling, angry mad
+ヽ(`⌒´メ)ノ	tantrum, angry mad
+(＃`Д´)	furious, angry mad
+(♥‿♥)	heart eyes, love
+(｡♥‿♥｡)	in love, love heart
+(*♡∀♡)	smitten, love heart
+(づ￣ ³￣)づ	kiss, love
+(っ´▽`)っ	hug, love
+(つ≧▽≦)つ	big hug, love happy
+(づ｡◕‿‿◕｡)づ	cuddle, hug love
+♡(˃͈ દ ˂͈ ༶ )	smooch, love kiss
+(´,,•ω•,,)♡	shy love, love blush heart
+(⁄ ⁄•⁄ω⁄•⁄ ⁄)	flustered, shy blush embarrassed
+(*/ω＼)	hiding face, shy embarrassed
+(〃▽〃)	blush, shy embarrassed
+(｡•́︿•̀｡)	pouting, sad cute
+(｡>﹏<｡)	wince, sad nervous
+(=^･ω･^=)	cat, animal nya meow
+(=^･^=)	kitty, cat animal meow
+ฅ^•ﻌ•^ฅ	cat paws, animal meow
+ʕ•ᴥ•ʔ	bear, animal
+ʕ•̀ω•́ʔ✧	determined bear, animal
+(•ㅅ•)	bunny, rabbit animal
+/ᐠ｡ꞈ｡ᐟ\	cat face, animal meow
+U・ᴥ・U	dog, animal puppy
+∪･ω･∪	puppy, dog animal
+(・θ・)	bird, animal chick
+<コ:彡	squid, animal sea
+><(((('>	fish, animal sea
+(￣o￣) zzZZ	sleeping, sleepy tired
+(-_-) zzZ	snoozing, sleepy tired
+(∪｡∪)｡｡｡zzZ	dozing, sleepy tired
+(¬､¬)	sleepy, tired
+( ˘▽˘)っ♨	hot drink, tea coffee
+(っ˘ڡ˘ς)	yummy, food eat delicious
+(￣～￣)	chewing, food eat
+( ´ ▽ ` )ﾉ	hi, wave hello
+(^_^)/	wave, hi hello bye
+(￣▽￣)ノ	hey, wave hello
+(*・ω・)ﾉ	hello, wave hi
+(^_^)/~~	bye bye, wave goodbye
+(ง •̀_•́)ง	fighting, determined fight
+(ง'̀-'́)ง	ready to fight, determined
+ᕦ(ò_óˇ)ᕤ	flex, strong muscle
+o(￣ヘ￣o＃)	fists, angry determined
+(•̀ᴗ•́)و ̑̑	you can do it, determined cheer
+(☞ﾟ∀ﾟ)☞	you there, point
+☜(ﾟヮﾟ☜)	over here, point
+(￣ー￣)ｂ	thumbs up, good ok
+d(^_^)b	double thumbs up, good ok music
+( ͡° ͜ʖ ͡°)	lenny, sly smirk
+( ͡ᵔ ͜ʖ ͡ᵔ )	lenny smile, happy
+(╯︵╰,)	disappointed, sad
+(￣□￣;)	gasp, surprised shocked
+(✿◠‿◠)	flower smile, happy cute
+✧*｡٩(ˊᗜˋ*)و✧*｡	glee, happy excited
+♪(┌・。・)┌	dance, music happy
+ヾ(⌐■_■)ノ♪	cool dance, music sunglasses
+(⌐■_■)	deal with it, cool sunglasses
+(⊃｡•́‿•̀｡)⊃━☆ﾟ.*･｡ﾟ	magic, wizard spell sparkles
+(・_・)ノ⌒●~*	throw, bomb
+( ˘ ³˘)♥	kiss heart, love
+( •_•)>⌐■-■	sunglasses on, cool
