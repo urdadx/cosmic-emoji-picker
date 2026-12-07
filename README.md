@@ -6,6 +6,8 @@ An emoji picker for the COSMIC desktop, built with [libcosmic](https://github.co
 
 Press **Super + .** to open it, type to search, then click an emoji or press **Enter** to copy it. **Esc** closes it.
 
+Search works in English, German, French, Spanish and Portuguese, with or without accents (`grun herz`, `coracao`, `fête`).
+
 It also adds emoji search to the COSMIC launcher: type `emoji <words>` or `:<words>`.
 
 ![Launcher search](docs/launcher.gif)
@@ -37,6 +39,10 @@ Tested on Pop!_OS 24.04 with COSMIC.
    ```
 
    This installs the picker to `~/.local/bin`, binds **Super + .**, adds the launcher plugin, and draws colour icons for the launcher results.
+
+## Translations
+
+The non-English search words in `res/i18n/` come from the [Unicode CLDR](https://cldr.unicode.org/) emoji annotations ([Unicode License v3](https://www.unicode.org/license.txt)). To update them, download the `cldr-annotations-full` and `cldr-annotations-derived-full` JSON files and run `res/make-translations.py` (see the script for details).
 
 ## License
 

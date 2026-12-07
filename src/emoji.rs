@@ -1,6 +1,7 @@
 //! Emoji data (read from the system's Unicode emoji list), search, recents
 //! and clipboard handling.
 
+use std::collections::HashMap;
 use std::fs;
 use std::io::Write;
 use std::path::PathBuf;
@@ -9,13 +10,27 @@ use std::process::{Command, Stdio};
 const EMOJI_TEST: &str = "/usr/share/unicode/emoji/emoji-test.txt";
 const MAX_RECENTS: usize = 40;
 
+/// Translated names and keywords from Unicode CLDR, one
+/// "<emoji>\t<name>\t<keywords>" line per emoji, so search also works in
+/// German, French, Spanish and Portuguese.
+/// Regenerate with res/make-translations.py.
+const TRANSLATIONS: &[&str] = &[
+    include_str!("../res/i18n/de.tsv"),
+    include_str!("../res/i18n/fr.tsv"),
+    include_str!("../res/i18n/es.tsv"),
+    include_str!("../res/i18n/pt.tsv"),
+];
+
 #[derive(Debug, Clone)]
 pub struct Emoji {
     pub glyph: String,
     pub name: String,
     pub group: String,
-    /// Lowercase words from the name and subgroup, used for search.
+    /// Lowercase, accent-free words from the name, subgroup and translations,
+    /// used for search.
     words: Vec<String>,
+    /// Lowercase, accent-free names: English first, then translations.
+    names: Vec<String>,
 }
 
 /// Load every fully-qualified emoji, leaving out skin-tone variants and the
@@ -56,8 +71,8 @@ pub fn load() -> Vec<Emoji> {
             continue;
         }
         let name = name.trim().to_string();
-        let words = name
-            .to_lowercase()
+        let folded = fold(&name);
+        let words = folded
             .split(|c: char| !c.is_alphanumeric())
             .chain(subgroup.split('-'))
             .filter(|w| !w.is_empty())
@@ -68,14 +83,70 @@ pub fn load() -> Vec<Emoji> {
             name,
             group: group.clone(),
             words,
+            names: vec![folded],
         });
+    }
+    add_translations(&mut out);
+    out
+}
+
+/// Add the translated words for each emoji to its search words.
+fn add_translations(all: &mut [Emoji]) {
+    // CLDR leaves out the U+FE0F emoji presentation selector.
+    let key = |glyph: &str| glyph.replace('\u{FE0F}', "");
+    let index: HashMap<String, usize> = all
+        .iter()
+        .enumerate()
+        .map(|(i, e)| (key(&e.glyph), i))
+        .collect();
+    for line in TRANSLATIONS.iter().flat_map(|t| t.lines()) {
+        let mut fields = line.split('\t');
+        let (Some(glyph), Some(name), Some(keywords)) = (fields.next(), fields.next(), fields.next())
+        else {
+            continue;
+        };
+        let Some(&i) = index.get(glyph) else { continue };
+        let emoji = &mut all[i];
+        let name = fold(name);
+        let text = format!("{name} {}", fold(keywords));
+        emoji.names.push(name);
+        for word in text.split(|c: char| !c.is_alphanumeric()) {
+            if !word.is_empty() && !emoji.words.iter().any(|w| w == word) {
+                emoji.words.push(word.to_string());
+            }
+        }
+    }
+}
+
+/// Lowercase text and drop accents, so "cafe" finds "café" and "grun" finds
+/// "grün".
+pub fn fold(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars().flat_map(char::to_lowercase) {
+        match c {
+            'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' => out.push('a'),
+            'ç' => out.push('c'),
+            'è' | 'é' | 'ê' | 'ë' => out.push('e'),
+            'ì' | 'í' | 'î' | 'ï' => out.push('i'),
+            'ñ' => out.push('n'),
+            'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' => out.push('o'),
+            'ù' | 'ú' | 'û' | 'ü' => out.push('u'),
+            'ý' | 'ÿ' => out.push('y'),
+            'æ' => out.push_str("ae"),
+            'œ' => out.push_str("oe"),
+            'ß' => out.push_str("ss"),
+            c => out.push(c),
+        }
     }
     out
 }
 
-/// Every query word must be a prefix of some word of the emoji's name or
-/// subgroup. Emoji whose name starts with the query come first.
+/// Every query word must be a prefix of some word of the emoji's name,
+/// subgroup or translations. Emoji whose name (in any language) starts
+/// with the query come first.
 pub fn search(all: &[Emoji], query: &str, limit: usize) -> Vec<usize> {
+    let query = fold(query);
+    let query = query.as_str();
     let terms: Vec<&str> = query.split_whitespace().collect();
     let mut hits: Vec<(u8, usize)> = all
         .iter()
@@ -86,10 +157,9 @@ pub fn search(all: &[Emoji], query: &str, limit: usize) -> Vec<usize> {
                 .all(|t| e.words.iter().any(|w| w.starts_with(t)))
         })
         .map(|(i, e)| {
-            let lower = e.name.to_lowercase();
-            let rank = if lower == query {
+            let rank = if e.names.iter().any(|n| n == query) {
                 0
-            } else if lower.starts_with(query) {
+            } else if e.names.iter().any(|n| n.starts_with(query)) {
                 1
             } else {
                 2
