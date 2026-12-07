@@ -1,5 +1,5 @@
 //! Emoji data (read from the system's Unicode emoji list, plus kaomoji),
-//! search, recents and clipboard handling.
+//! search, recents, and inserting the chosen emoji.
 
 use std::collections::HashMap;
 use std::fs;
@@ -214,9 +214,36 @@ pub fn icon_name(glyph: &str) -> String {
     format!("cosmic-emoji-{}", codepoints.join("_"))
 }
 
+/// Insert text into the window that has focus once the picker or launcher
+/// closes: type it with `wtype`, and also copy it to the clipboard so it can be
+/// pasted where typing does not work. `copy_only` skips the typing.
+pub fn insert(text: &str, copy_only: bool) {
+    copy_to_clipboard(text);
+    if !copy_only {
+        type_text(text);
+    }
+}
+
+/// Type text into the focused window with `wtype` (a Wayland virtual
+/// keyboard). `wtype` first waits a moment, so the picker window or launcher
+/// is gone and focus is back on the window the user was typing in; it keeps
+/// running after this program exits.
+fn type_text(text: &str) {
+    let typed = Command::new("wtype")
+        .args(["-s", "150"])
+        .arg(text)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
+    if let Err(err) = typed {
+        eprintln!("cosmic-emoji-picker: cannot run wtype, only copied: {err}");
+    }
+}
+
 /// Copy text to the Wayland clipboard. `wl-copy` keeps serving the
 /// clipboard in the background after this program exits.
-pub fn copy_to_clipboard(text: &str) {
+fn copy_to_clipboard(text: &str) {
     let child = Command::new("wl-copy")
         .arg("--type")
         .arg("text/plain;charset=utf-8")

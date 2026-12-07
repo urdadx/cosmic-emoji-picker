@@ -1,7 +1,9 @@
 //! A small native emoji picker for COSMIC.
 //!
 //! Type to search, click an emoji or kaomoji (or press Enter for the first
-//! match) to copy it to the clipboard. Esc closes the picker.
+//! match) to insert it into the window you were typing in; it is also copied
+//! to the clipboard. With `--copy-only` it is only copied. Esc closes the
+//! picker.
 
 use cosmic_emoji_picker::emoji;
 
@@ -46,7 +48,8 @@ fn main() -> cosmic::iced::Result {
         .size(Size::new(440.0, 470.0))
         .resizable(None)
         .transparent(false);
-    cosmic::app::run::<Picker>(settings, ())
+    let copy_only = std::env::args().skip(1).any(|a| a == "--copy-only");
+    cosmic::app::run::<Picker>(settings, copy_only)
 }
 
 struct Picker {
@@ -58,6 +61,8 @@ struct Picker {
     /// Indices into `all` for what is currently shown.
     shown: Vec<usize>,
     search_id: widget::Id,
+    /// Only copy the chosen emoji instead of also typing it.
+    copy_only: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -93,14 +98,15 @@ impl Picker {
     fn pick(&mut self, index: usize) -> ! {
         let chosen = self.all[index].glyph.clone();
         self.recents.push(&chosen);
-        emoji::copy_to_clipboard(&chosen);
+        emoji::insert(&chosen, self.copy_only);
         std::process::exit(0);
     }
 }
 
 impl Application for Picker {
     type Executor = cosmic::executor::Default;
-    type Flags = ();
+    /// `--copy-only` was given.
+    type Flags = bool;
     type Message = Message;
 
     const APP_ID: &'static str = "io.github.urdadx.CosmicEmojiPicker";
@@ -113,7 +119,7 @@ impl Application for Picker {
         &mut self.core
     }
 
-    fn init(core: Core, _flags: ()) -> (Self, Task<Message>) {
+    fn init(core: Core, copy_only: bool) -> (Self, Task<Message>) {
         let all = emoji::load();
         let recents = Recents::load();
         // Open on Recent if there is history, otherwise on Smileys.
@@ -126,6 +132,7 @@ impl Application for Picker {
             category,
             shown: Vec::new(),
             search_id: widget::Id::unique(),
+            copy_only,
         };
         // libcosmic would otherwise guess "frosted" from older theme files and
         // make the window see-through.
@@ -267,7 +274,8 @@ impl Application for Picker {
 
         let hint = widget::text::caption(match self.shown.len() {
             0 => String::from("Esc to close"),
-            n => format!("{n} emoji · click or Enter to copy · Esc to close"),
+            n if self.copy_only => format!("{n} emoji · click or Enter to copy · Esc to close"),
+            n => format!("{n} emoji · click or Enter to insert · Esc to close"),
         });
 
         widget::column::with_children(vec![search.into(), tabs.into(), body, hint.into()])

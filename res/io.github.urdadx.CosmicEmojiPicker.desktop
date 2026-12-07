@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Emoji Picker
-Comment=Search and copy emoji
+Comment=Search and insert emoji
 Exec=cosmic-emoji-picker
 Icon=io.github.urdadx.CosmicEmojiPicker
 Terminal=false
