@@ -4,7 +4,9 @@ An emoji picker for the COSMIC desktop, built with [libcosmic](https://github.co
 
 ![Emoji picker](docs/picker.gif)
 
-Press **Super + .** to open it, type to search, then click an emoji or press **Enter** to copy it. **Esc** closes it.
+Press **Super + .** to open it, type to search, then click an emoji or press **Enter** to insert it into the window you were typing in. It is also copied to the clipboard, so you can paste it where typing does not work. **Esc** closes it.
+
+Run `cosmic-emoji-picker --copy-only` to only copy the emoji, without typing it.
 
 Search works in English, German, French, Spanish and Portuguese, with or without accents (`grun herz`, `coracao`, `fête`).
 
@@ -21,7 +23,7 @@ Tested on Pop!_OS 24.04 with COSMIC.
 1. Install the build tools and Rust:
 
    ```bash
-   sudo apt install build-essential pkg-config cmake libexpat1-dev libfontconfig-dev libfreetype-dev libxkbcommon-dev libwayland-dev wl-clipboard fonts-noto-color-emoji python3-pil
+   sudo apt install build-essential pkg-config cmake libexpat1-dev libfontconfig-dev libfreetype-dev libxkbcommon-dev libwayland-dev wl-clipboard wtype fonts-noto-color-emoji python3-pil
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    ```
 

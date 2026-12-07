@@ -1,6 +1,6 @@
 //! pop-launcher plugin: type `emoji <words>` or `:<words>` in the COSMIC
-//! launcher to search emoji and kaomoji; activating a result copies it to the
-//! clipboard.
+//! launcher to search emoji and kaomoji; activating a result types it into the
+//! window that had focus and copies it to the clipboard.
 //!
 //! pop-launcher talks to plugins with one JSON message per line on
 //! stdin/stdout.
@@ -98,7 +98,7 @@ fn main() {
                         SearchResult {
                             id: id as u32,
                             name: e.glyph.clone(),
-                            description: format!("{} · {} · Enter to copy", e.group, e.name),
+                            description: format!("{} · {} · Enter to insert", e.group, e.name),
                             icon: Some(IconSource::Name(APP_ICON.to_string())),
                         }
                     } else {
@@ -107,7 +107,7 @@ fn main() {
                             // The emoji itself is shown as an image icon: the
                             // launcher's text font can't be relied on for emoji.
                             name: e.name.clone(),
-                            description: format!("{} · Enter to copy", e.group),
+                            description: format!("{} · Enter to insert", e.group),
                             icon: Some(IconSource::Name(emoji::icon_name(&e.glyph))),
                         }
                     };
@@ -118,7 +118,7 @@ fn main() {
             Request::Activate(id) | Request::ActivateContext { id } => {
                 if let Some(&i) = shown.get(id as usize) {
                     let glyph = all[i].glyph.clone();
-                    emoji::copy_to_clipboard(&glyph);
+                    emoji::insert(&glyph, false);
                     recents.push(&glyph);
                 }
                 send(&mut out, &Response::Close);
