@@ -1,5 +1,5 @@
-//! Emoji data (read from the system's Unicode emoji list), search, recents
-//! and clipboard handling.
+//! Emoji data (read from the system's Unicode emoji list, plus kaomoji),
+//! search, recents and clipboard handling.
 
 use std::collections::HashMap;
 use std::fs;
@@ -21,6 +21,11 @@ const TRANSLATIONS: &[&str] = &[
     include_str!("../res/i18n/pt.tsv"),
 ];
 
+/// Group name for the kaomoji, which are listed after the emoji.
+pub const KAOMOJI: &str = "Kaomoji";
+/// "<kaomoji>\t<name>, <more search words>" lines; `#` starts a comment.
+const KAOMOJI_LIST: &str = include_str!("../res/kaomoji.txt");
+
 #[derive(Debug, Clone)]
 pub struct Emoji {
     pub glyph: String,
@@ -33,13 +38,20 @@ pub struct Emoji {
     names: Vec<String>,
 }
 
+impl Emoji {
+    /// Kaomoji are text faces such as (^_^), drawn in the normal font.
+    pub fn is_kaomoji(&self) -> bool {
+        self.group == KAOMOJI
+    }
+}
+
 /// Load every fully-qualified emoji, leaving out skin-tone variants and the
-/// "Component" group (bare skin tones and hair styles).
+/// "Component" group (bare skin tones and hair styles), then the kaomoji.
 pub fn load() -> Vec<Emoji> {
-    let Ok(text) = fs::read_to_string(EMOJI_TEST) else {
+    let text = fs::read_to_string(EMOJI_TEST).unwrap_or_else(|_| {
         eprintln!("cosmic-emoji-picker: cannot read {EMOJI_TEST}");
-        return Vec::new();
-    };
+        String::new()
+    });
 
     let mut group = String::new();
     let mut subgroup = String::new();
@@ -87,7 +99,31 @@ pub fn load() -> Vec<Emoji> {
         });
     }
     add_translations(&mut out);
+    out.extend(load_kaomoji());
     out
+}
+
+fn load_kaomoji() -> impl Iterator<Item = Emoji> {
+    KAOMOJI_LIST
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .filter_map(|line| line.split_once('\t'))
+        .map(|(face, description)| {
+            let name = description.split(',').next().unwrap_or(description).trim();
+            let folded = fold(name);
+            Emoji {
+                glyph: face.to_string(),
+                name: name.to_string(),
+                group: KAOMOJI.to_string(),
+                words: fold(description)
+                    .split(|c: char| !c.is_alphanumeric())
+                    .chain(["kaomoji"])
+                    .filter(|w| !w.is_empty())
+                    .map(str::to_string)
+                    .collect(),
+                names: vec![folded],
+            }
+        })
 }
 
 /// Add the translated words for each emoji to its search words.

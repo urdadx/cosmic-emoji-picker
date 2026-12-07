@@ -8,6 +8,8 @@ Press **Super + .** to open it, type to search, then click an emoji or press **E
 
 Search works in English, German, French, Spanish and Portuguese, with or without accents (`grun herz`, `coracao`, `fête`).
 
+The **ツ** tab has kaomoji, text faces such as (´・ω・｀) and m(_ _)m. They show up in search too: try `shrug`, `bow` or `table flip`. The list is in `res/kaomoji.txt`.
+
 It also adds emoji search to the COSMIC launcher: type `emoji <words>` or `:<words>`.
 
 ![Launcher search](docs/launcher.gif)

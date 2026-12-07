@@ -1,7 +1,7 @@
 //! A small native emoji picker for COSMIC.
 //!
-//! Type to search, click an emoji (or press Enter for the first match) to copy
-//! it to the clipboard. Esc closes the picker.
+//! Type to search, click an emoji or kaomoji (or press Enter for the first
+//! match) to copy it to the clipboard. Esc closes the picker.
 
 use cosmic_emoji_picker::emoji;
 
@@ -18,6 +18,9 @@ const SEARCH_LIMIT: usize = 240;
 /// Grid layout for the fixed-width window.
 const COLUMNS: usize = 9;
 const CELL: f32 = 38.0;
+/// Kaomoji are wider, so they get three cells in the width of nine emoji.
+const KAOMOJI_COLUMNS: usize = 3;
+const KAOMOJI_CELL: f32 = 126.0;
 
 /// Always draw emoji with the colour font, never a monochrome fallback.
 const EMOJI_FONT: cosmic::iced::Font = cosmic::iced::Font::with_name("Noto Color Emoji");
@@ -35,6 +38,7 @@ const CATEGORIES: &[(&str, Option<&str>)] = &[
     ("💡\u{FE0F}", Some("Objects")),
     ("❤️", Some("Symbols")),
     ("🏁\u{FE0F}", Some("Flags")),
+    ("ツ", Some(emoji::KAOMOJI)),
 ];
 
 fn main() -> cosmic::iced::Result {
@@ -80,6 +84,10 @@ impl Picker {
                     .collect(),
             }
         };
+        // Emoji are drawn first and kaomoji below them, so Enter (which picks
+        // the first entry) picks the first one on screen.
+        let all = &self.all;
+        self.shown.sort_by_key(|&i| all[i].is_kaomoji());
     }
 
     fn pick(&mut self, index: usize) -> ! {
@@ -183,12 +191,15 @@ impl Application for Picker {
             CATEGORIES
                 .iter()
                 .enumerate()
-                .map(|(i, (label, _))| {
+                .map(|(i, (label, group))| {
                     let selected = self.query.is_empty() && i == self.category;
-                    widget::button::custom(
-                        widget::container(widget::text(*label).size(18).font(EMOJI_FONT))
-                            .center_x(Length::Fill),
-                    )
+                    let label = widget::text(*label).size(18);
+                    let label = if *group == Some(emoji::KAOMOJI) {
+                        label
+                    } else {
+                        label.font(EMOJI_FONT)
+                    };
+                    widget::button::custom(widget::container(label).center_x(Length::Fill))
                     .width(Length::Fill)
                     .padding(6)
                     .class(if selected {
@@ -216,16 +227,18 @@ impl Application for Picker {
             // The window has a fixed width, so a plain grid of fixed-size
             // cells lays out reliably (flex_row gave each row a huge height).
             let cell = |i: usize| -> Element<Message> {
+                let e = &self.all[i];
+                let glyph = widget::text(e.glyph.as_str())
+                    .height(Length::Fixed(CELL))
+                    .align_x(cosmic::iced::alignment::Horizontal::Center)
+                    .align_y(cosmic::iced::alignment::Vertical::Center);
+                let glyph = if e.is_kaomoji() {
+                    glyph.size(14).width(Length::Fixed(KAOMOJI_CELL))
+                } else {
+                    glyph.size(26).font(EMOJI_FONT).width(Length::Fixed(CELL))
+                };
                 widget::tooltip(
-                    widget::button::custom(
-                        widget::text(self.all[i].glyph.as_str())
-                            .size(26)
-                            .font(EMOJI_FONT)
-                            .width(Length::Fixed(CELL))
-                            .height(Length::Fixed(CELL))
-                            .align_x(cosmic::iced::alignment::Horizontal::Center)
-                            .align_y(cosmic::iced::alignment::Vertical::Center),
-                    )
+                    widget::button::custom(glyph)
                     .padding(2)
                     .class(cosmic::theme::Button::Text)
                     .on_press(Message::Pick(i)),
@@ -234,9 +247,12 @@ impl Application for Picker {
                 )
                 .into()
             };
-            let rows = self
-                .shown
+            // `shown` lists emoji before kaomoji (see refresh).
+            let split = self.shown.partition_point(|&i| !self.all[i].is_kaomoji());
+            let (emoji, kaomoji) = self.shown.split_at(split);
+            let rows = emoji
                 .chunks(COLUMNS)
+                .chain(kaomoji.chunks(KAOMOJI_COLUMNS))
                 .map(|chunk| {
                     widget::row::with_children(chunk.iter().map(|&i| cell(i)).collect::<Vec<_>>())
                         .spacing(2)

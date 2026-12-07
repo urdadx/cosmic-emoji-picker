@@ -1,5 +1,6 @@
 //! pop-launcher plugin: type `emoji <words>` or `:<words>` in the COSMIC
-//! launcher to search emoji; activating a result copies it to the clipboard.
+//! launcher to search emoji and kaomoji; activating a result copies it to the
+//! clipboard.
 //!
 //! pop-launcher talks to plugins with one JSON message per line on
 //! stdin/stdout.
@@ -13,6 +14,7 @@ use emoji::{Emoji, Recents};
 use serde::{Deserialize, Serialize};
 
 const MAX_RESULTS: usize = 24;
+const APP_ICON: &str = "io.github.urdadx.CosmicEmojiPicker";
 
 #[derive(Deserialize)]
 enum Request {
@@ -91,17 +93,25 @@ fn main() {
                 };
                 for (id, &i) in shown.iter().enumerate() {
                     let e = &all[i];
-                    send(
-                        &mut out,
-                        &Response::Append(SearchResult {
+                    let result = if e.is_kaomoji() {
+                        // Kaomoji are plain text, so the launcher can show them.
+                        SearchResult {
+                            id: id as u32,
+                            name: e.glyph.clone(),
+                            description: format!("{} · {} · Enter to copy", e.group, e.name),
+                            icon: Some(IconSource::Name(APP_ICON.to_string())),
+                        }
+                    } else {
+                        SearchResult {
                             id: id as u32,
                             // The emoji itself is shown as an image icon: the
                             // launcher's text font can't be relied on for emoji.
                             name: e.name.clone(),
                             description: format!("{} · Enter to copy", e.group),
                             icon: Some(IconSource::Name(emoji::icon_name(&e.glyph))),
-                        }),
-                    );
+                        }
+                    };
+                    send(&mut out, &Response::Append(result));
                 }
                 send(&mut out, &Response::Finished);
             }
