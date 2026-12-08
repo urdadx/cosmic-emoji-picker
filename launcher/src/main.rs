@@ -1,6 +1,6 @@
 //! pop-launcher plugin: type `emoji <words>` or `:<words>` in the COSMIC
-//! launcher to search emoji and kaomoji; activating a result types it into the
-//! window that had focus and copies it to the clipboard.
+//! launcher to search emoji and kaomoji; activating a result pastes it into the
+//! window that had focus (it stays on the clipboard too).
 //!
 //! pop-launcher talks to plugins with one JSON message per line on
 //! stdin/stdout.

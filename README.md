@@ -4,9 +4,9 @@ An emoji picker for the COSMIC desktop, built with [libcosmic](https://github.co
 
 ![Emoji picker](docs/picker.gif)
 
-Press **Super + .** to open it, type to search, then click an emoji or press **Enter** to insert it into the window you were typing in. It is also copied to the clipboard, so you can paste it where typing does not work. **Esc** closes it.
+Press **Super + .** to open it, type to search, then click an emoji or press **Enter** to insert it into the window you were typing in. It is pasted there with Shift+Insert, so it also stays on the clipboard (and the primary selection) for pasting again. **Esc** closes it.
 
-Run `cosmic-emoji-picker --copy-only` to only copy the emoji, without typing it.
+Run `cosmic-emoji-picker --copy-only` to only copy the emoji, without pasting it.
 
 Search works in English, German, French, Spanish and Portuguese, with or without accents (`grun herz`, `coracao`, `fête`).
 

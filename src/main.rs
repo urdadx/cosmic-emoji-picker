@@ -61,7 +61,7 @@ struct Picker {
     /// Indices into `all` for what is currently shown.
     shown: Vec<usize>,
     search_id: widget::Id,
-    /// Only copy the chosen emoji instead of also typing it.
+    /// Only copy the chosen emoji instead of also pasting it.
     copy_only: bool,
 }
 

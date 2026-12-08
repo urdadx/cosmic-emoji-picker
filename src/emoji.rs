@@ -215,36 +215,51 @@ pub fn icon_name(glyph: &str) -> String {
 }
 
 /// Insert text into the window that has focus once the picker or launcher
-/// closes: type it with `wtype`, and also copy it to the clipboard so it can be
-/// pasted where typing does not work. `copy_only` skips the typing.
+/// closes. The text is put on the clipboard and the primary selection, then
+/// pasted with Shift+Insert. `copy_only` only copies it.
+///
+/// Typing the text itself (`wtype <text>`) does not work: Chromium-based
+/// browsers and Electron apps (WhatsApp Web, Slack, ...) drop every character
+/// outside the Basic Multilingual Plane, which is most emoji. Shift+Insert
+/// pastes in browsers, GTK, Qt and terminals alike: browsers and GTK paste the
+/// clipboard, terminals the primary selection, so both are set.
 pub fn insert(text: &str, copy_only: bool) {
-    copy_to_clipboard(text);
+    copy_to_clipboard(text, false);
     if !copy_only {
-        type_text(text);
+        copy_to_clipboard(text, true);
+        paste();
     }
 }
 
-/// Type text into the focused window with `wtype` (a Wayland virtual
-/// keyboard). `wtype` first waits a moment, so the picker window or launcher
-/// is gone and focus is back on the window the user was typing in; it keeps
+/// Press Shift+Insert in the focused window with `wtype` (a Wayland virtual
+/// keyboard). `wtype` first waits a moment so the picker window or launcher is
+/// gone and focus is back on the window the user was typing in; it keeps
 /// running after this program exits.
-fn type_text(text: &str) {
-    let typed = Command::new("wtype")
-        .args(["-s", "150"])
-        .arg(text)
+///
+/// The first key `wtype` sends makes the compositor switch to `wtype`'s
+/// keymap, and a modifier held across that switch is lost (Shift+Insert would
+/// arrive as a bare Insert). So a lone Shift tap goes first to make the switch.
+fn paste() {
+    let pasted = Command::new("wtype")
+        .args(["-s", "150", "-k", "Shift_L", "-M", "shift", "-k", "Insert", "-m", "shift"])
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null())
         .spawn();
-    if let Err(err) = typed {
+    if let Err(err) = pasted {
         eprintln!("cosmic-emoji-picker: cannot run wtype, only copied: {err}");
     }
 }
 
-/// Copy text to the Wayland clipboard. `wl-copy` keeps serving the
-/// clipboard in the background after this program exits.
-fn copy_to_clipboard(text: &str) {
-    let child = Command::new("wl-copy")
+/// Copy text to the Wayland clipboard, or to the primary selection (what
+/// middle-click and Shift+Insert in terminals paste). `wl-copy` keeps serving
+/// it in the background after this program exits.
+fn copy_to_clipboard(text: &str, primary: bool) {
+    let mut cmd = Command::new("wl-copy");
+    if primary {
+        cmd.arg("--primary");
+    }
+    let child = cmd
         .arg("--type")
         .arg("text/plain;charset=utf-8")
         .stdin(Stdio::piped())
@@ -256,7 +271,8 @@ fn copy_to_clipboard(text: &str) {
             if let Some(mut stdin) = child.stdin.take() {
                 let _ = stdin.write_all(text.as_bytes());
             }
-            // wl-copy forks to keep serving; wait for the foreground part.
+            // wl-copy forks to keep serving; wait for the foreground part so
+            // the text is offered before the paste.
             let _ = child.wait();
         }
         Err(err) => eprintln!("cosmic-emoji-picker: cannot run wl-copy: {err}"),
