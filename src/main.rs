@@ -53,6 +53,7 @@ fn main() -> cosmic::iced::Result {
         }
         return Ok(());
     }
+    shortcut::bind_on_first_flatpak_launch();
     let settings = Settings::default()
         .size(Size::new(440.0, 470.0))
         .resizable(None)

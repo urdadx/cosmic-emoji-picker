@@ -294,11 +294,17 @@ pub struct Recents {
     items: Vec<String>,
 }
 
+/// The user's state directory (`$XDG_STATE_HOME`, else ~/.local/state). In a
+/// Flatpak this is the app's own ~/.var/app/<id>/.local/state.
+pub fn state_home() -> Option<PathBuf> {
+    std::env::var_os("XDG_STATE_HOME")
+        .map(PathBuf::from)
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))
+}
+
 impl Recents {
     pub fn load() -> Self {
-        let state = std::env::var_os("XDG_STATE_HOME")
-            .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")));
+        let state = state_home();
         let path = state.as_ref().map(|dir| dir.join("cosmic-ext-emoji-picker").join("recent"));
         // Keep the recents saved before the rename (cosmic-emoji-picker).
         if let (Some(dir), Some(path)) = (&state, &path) {

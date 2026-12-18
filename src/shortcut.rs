@@ -2,6 +2,7 @@
 //! custom shortcuts, keeping the shortcuts already there.
 
 use cosmic::cosmic_config::{self, ConfigGet, ConfigSet};
+use cosmic_ext_emoji_picker::emoji;
 use cosmic_settings_config::shortcuts::{self, Action, Binding, Shortcuts};
 use std::str::FromStr;
 
@@ -71,4 +72,28 @@ pub fn bind() -> Result<(), String> {
         .map_err(|e| format!("cannot save your custom shortcuts: {e}"))?;
     println!("Super + . opens the picker");
     Ok(())
+}
+
+/// Installed as a Flatpak there is no install script to run --bind-shortcut,
+/// so the first launch binds Super + . instead. It only tries once, so a
+/// shortcut the user later removes or changes is not put back.
+pub fn bind_on_first_flatpak_launch() {
+    if std::env::var_os("FLATPAK_ID").is_none() {
+        return;
+    }
+    let Some(marker) = emoji::state_home().map(|d| d.join("cosmic-ext-emoji-picker").join("shortcut-bound")) else {
+        return;
+    };
+    if marker.exists() {
+        return;
+    }
+    match bind() {
+        Ok(()) => {
+            if let Some(dir) = marker.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            let _ = std::fs::write(&marker, "");
+        }
+        Err(err) => eprintln!("cosmic-ext-emoji-picker: {err}"),
+    }
 }
