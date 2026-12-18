@@ -282,10 +282,18 @@ impl Application for Picker {
                 .into()
         };
 
-        let hint = widget::text::caption(match self.shown.len() {
-            0 => String::from("Esc to close"),
-            n if self.copy_only => format!("{n} emoji · click or Enter to copy · Esc to close"),
-            n => format!("{n} emoji · click or Enter to insert · Esc to close"),
+        let kaomoji = self.shown.iter().filter(|&&i| self.all[i].is_kaomoji()).count();
+        let count = match (self.shown.len() - kaomoji, kaomoji) {
+            (0, 0) => String::new(),
+            (e, 0) => format!("{e} emoji · "),
+            (0, k) => format!("{k} kaomoji · "),
+            (e, k) => format!("{e} emoji, {k} kaomoji · "),
+        };
+        let action = if self.copy_only { "copy" } else { "insert" };
+        let hint = widget::text::caption(if self.shown.is_empty() {
+            String::from("Esc to close")
+        } else {
+            format!("{count}click or Enter to {action} · Esc to close")
         });
 
         widget::column::with_children(vec![search.into(), tabs.into(), body, hint.into()])
