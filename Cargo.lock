@@ -943,7 +943,7 @@ dependencies = [
 
 [[package]]
 name = "cosmic-ext-emoji-picker"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "cosmic-settings-config",
  "libcosmic",
