@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.urdadx.CosmicExtEmojiPicker</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+
+  <name>Emoji Picker</name>
+  <summary>Search and insert emoji and kaomoji</summary>
+  <developer id="io.github.urdadx">
+    <name>urdadx</name>
+  </developer>
+
+  <description>
+    <p>
+      A small emoji picker for the COSMIC™ desktop. Open it with Super + .,
+      type to search, then click an emoji or press Enter to insert it into the
+      window you were typing in. It also stays on the clipboard so you can
+      paste it again.
+    </p>
+    <ul>
+      <li>Search in English, German, French, Spanish and Portuguese, with or without accents</li>
+      <li>Kaomoji such as (´・ω・｀) and m(_ _)m, found by search too</li>
+      <li>Recently used emoji first</li>
+      <li>Works in browsers, chat apps and terminals</li>
+    </ul>
+    <p>
+      This is a community project, not made or endorsed by System76.
+    </p>
+  </description>
+
+  <launchable type="desktop-id">io.github.urdadx.CosmicExtEmojiPicker.desktop</launchable>
+  <provides>
+    <binary>cosmic-ext-emoji-picker</binary>
+  </provides>
+
+  <url type="homepage">https://github.com/urdadx/cosmic-ext-emoji-picker</url>
+  <url type="bugtracker">https://github.com/urdadx/cosmic-ext-emoji-picker/issues</url>
+  <url type="vcs-browser">https://github.com/urdadx/cosmic-ext-emoji-picker</url>
+
+  <categories>
+    <category>Utility</category>
+  </categories>
+  <keywords>
+    <keyword>emoji</keyword>
+    <keyword>kaomoji</keyword>
+    <keyword>emoticon</keyword>
+    <keyword>smiley</keyword>
+    <keyword>COSMIC</keyword>
+  </keywords>
+
+  <supports>
+    <control>keyboard</control>
+    <control>pointing</control>
+  </supports>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>Browse emoji by category</caption>
+      <image>https://raw.githubusercontent.com/urdadx/cosmic-ext-emoji-picker/main/docs/screenshots/categories.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Search emoji and kaomoji as you type</caption>
+      <image>https://raw.githubusercontent.com/urdadx/cosmic-ext-emoji-picker/main/docs/screenshots/search.png</image>
+    </screenshot>
+    <screenshot>
+      <caption>Kaomoji</caption>
+      <image>https://raw.githubusercontent.com/urdadx/cosmic-ext-emoji-picker/main/docs/screenshots/kaomoji.png</image>
+    </screenshot>
+  </screenshots>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.1.2" date="2026-12-18">
+      <description>
+        <p>Fixes for installing from source:</p>
+        <ul>
+          <li>The install script checks for the packages it needs before changing anything</li>
+          <li>Installing no longer removes your other custom shortcuts</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.1.1" date="2026-12-08">
+      <description>
+        <p>Inserting emoji now works in browsers and Electron apps such as WhatsApp Web and Slack.</p>
+      </description>
+    </release>
+    <release version="0.1.0" date="2026-12-07">
+      <description>
+        <p>First release, with search in five languages, kaomoji, and inserting into the focused window.</p>
+      </description>
+    </release>
+  </releases>
+</component>
