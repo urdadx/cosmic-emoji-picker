@@ -23,7 +23,7 @@ Tested on Pop!_OS 24.04 with COSMIC.
 1. Install the build tools and Rust:
 
    ```bash
-   sudo apt install build-essential pkg-config cmake libexpat1-dev libfontconfig-dev libfreetype-dev libxkbcommon-dev libwayland-dev wl-clipboard wtype fonts-noto-color-emoji python3-pil
+   sudo apt install build-essential pkg-config cmake libexpat1-dev libfontconfig-dev libfreetype-dev libxkbcommon-dev libwayland-dev wl-clipboard wtype fonts-noto-color-emoji python3-pil unicode-data
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    ```
 
