@@ -85,7 +85,8 @@
         {
           "type": "git",
           "url": "https://github.com/urdadx/cosmic-ext-emoji-picker.git",
-          "commit": "6a24be679932f34a351495f0fe775b975095b80f"
+          "tag": "v0.2.0",
+          "commit": "fee350ebda56ccd6984bc125c73491533ec2da33"
         },
         "cargo-sources.json"
       ]
