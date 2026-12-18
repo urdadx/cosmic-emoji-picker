@@ -7,7 +7,12 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 
-const EMOJI_TEST: &str = "/usr/share/unicode/emoji/emoji-test.txt";
+/// Unicode's list of emoji. A Flatpak ships its own copy under /app, since it
+/// can't see the system's /usr; otherwise it comes from the unicode-data package.
+const EMOJI_TEST: &[&str] = &[
+    "/app/share/unicode/emoji/emoji-test.txt",
+    "/usr/share/unicode/emoji/emoji-test.txt",
+];
 const MAX_RECENTS: usize = 40;
 
 /// Translated names and keywords from Unicode CLDR, one
@@ -48,10 +53,13 @@ impl Emoji {
 /// Load every fully-qualified emoji, leaving out skin-tone variants and the
 /// "Component" group (bare skin tones and hair styles), then the kaomoji.
 pub fn load() -> Vec<Emoji> {
-    let text = fs::read_to_string(EMOJI_TEST).unwrap_or_else(|_| {
-        eprintln!("cosmic-ext-emoji-picker: cannot read {EMOJI_TEST}");
-        String::new()
-    });
+    let text = EMOJI_TEST
+        .iter()
+        .find_map(|path| fs::read_to_string(path).ok())
+        .unwrap_or_else(|| {
+            eprintln!("cosmic-ext-emoji-picker: cannot read {}", EMOJI_TEST.join(" or "));
+            String::new()
+        });
 
     let mut group = String::new();
     let mut subgroup = String::new();

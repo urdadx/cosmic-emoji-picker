@@ -9,9 +9,18 @@ const KEY: &str = "Super+period";
 /// The picker's binary name before it was renamed to cosmic-ext-emoji-picker.
 const OLD_NAME: &str = "cosmic-emoji-picker";
 
-pub fn bind() -> Result<(), String> {
+/// The command that opens the picker. Inside a Flatpak the binary's own path
+/// only exists in the sandbox, so the shortcut runs the Flatpak instead.
+fn command() -> Result<String, String> {
+    if let Ok(id) = std::env::var("FLATPAK_ID") {
+        return Ok(format!("flatpak run {id}"));
+    }
     let exe = std::env::current_exe().map_err(|e| format!("cannot find the picker binary: {e}"))?;
-    let command = exe.to_string_lossy().into_owned();
+    Ok(exe.to_string_lossy().into_owned())
+}
+
+pub fn bind() -> Result<(), String> {
+    let command = command()?;
 
     let context = shortcuts::context().map_err(|e| format!("cannot open the shortcuts config: {e}"))?;
     let mut custom = match context.get::<Shortcuts>("custom") {
