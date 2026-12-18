@@ -1,12 +1,12 @@
-# popOS! emoji picker
+# Emoji picker for the COSMIC™ desktop
 
-An emoji picker for the COSMIC desktop, built with [libcosmic](https://github.com/pop-os/libcosmic).
+An emoji picker for the COSMIC™ desktop, built with [libcosmic](https://github.com/pop-os/libcosmic). It is a community project, not made or endorsed by System76.
 
 ![Emoji picker](docs/picker.gif)
 
 Press **Super + .** to open it, type to search, then click an emoji or press **Enter** to insert it into the window you were typing in. It is pasted there with Shift+Insert, so it also stays on the clipboard (and the primary selection) for pasting again. **Esc** closes it.
 
-Run `cosmic-emoji-picker --copy-only` to only copy the emoji, without pasting it.
+Run `cosmic-ext-emoji-picker --copy-only` to only copy the emoji, without pasting it.
 
 Search works in English, German, French, Spanish and Portuguese, with or without accents (`grun herz`, `coracao`, `fête`).
 
@@ -30,8 +30,8 @@ Tested on Pop!_OS 24.04 with COSMIC.
 2. Clone and build:
 
    ```bash
-   git clone https://github.com/urdadx/cosmic-emoji-picker.git
-   cd cosmic-emoji-picker
+   git clone https://github.com/urdadx/cosmic-ext-emoji-picker.git
+   cd cosmic-ext-emoji-picker
    cargo build --release
    cargo build --release --manifest-path launcher/Cargo.toml
    ```
@@ -43,6 +43,8 @@ Tested on Pop!_OS 24.04 with COSMIC.
    ```
 
    This installs the picker to `~/.local/bin`, binds **Super + .**, adds the launcher plugin, and draws colour icons for the launcher results.
+
+   The picker used to be called `cosmic-emoji-picker`. If you installed it under that name, `./install.sh` removes the old copy and keeps your shortcut and recent emoji.
 
 ## Translations
 

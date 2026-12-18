@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-ID=io.github.urdadx.CosmicEmojiPicker
-BIN="$HOME/.local/bin/cosmic-emoji-picker"
+ID=io.github.urdadx.CosmicExtEmojiPicker
+BIN="$HOME/.local/bin/cosmic-ext-emoji-picker"
 
 # Check what the install and the picker need before changing anything.
 missing=()
@@ -19,19 +19,21 @@ if [ ${#missing[@]} -gt 0 ]; then
     exit 1
 fi
 
-# Build first with: cargo build --release (picker) and
-# cargo build --release --manifest-path launcher/Cargo.toml (plugin).
-# Parts that have not been built are skipped.
-if [ -f target/release/cosmic-emoji-picker ]; then
-    install -Dm755 target/release/cosmic-emoji-picker "$BIN"
-fi
+for built in target/release/cosmic-ext-emoji-picker launcher/target/release/cosmic-ext-emoji-launcher; do
+    if [ ! -f "$built" ]; then
+        echo "$built is missing. Build first with:" >&2
+        echo "    cargo build --release" >&2
+        echo "    cargo build --release --manifest-path launcher/Cargo.toml" >&2
+        exit 1
+    fi
+done
+
+install -Dm755 target/release/cosmic-ext-emoji-picker "$BIN"
 install -Dm644 "res/$ID.desktop" "$HOME/.local/share/applications/$ID.desktop"
 sed -i "s|^Exec=.*|Exec=$BIN|" "$HOME/.local/share/applications/$ID.desktop"
 install -Dm644 "res/$ID.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/$ID.svg"
 # Colour images of every emoji, used as icons by the launcher plugin.
 python3 -I res/make-emoji-icons.py "$HOME/.local/share/icons/hicolor/64x64/emotes"
-gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
-update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
 # Super + . opens the picker (overrides the duplicate zoom-in key; Super + = still zooms).
 # Added to your custom shortcuts; the ones already there are kept.
@@ -39,10 +41,19 @@ update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
 # Launcher plugin: "emoji <words>" or ":<words>" in the Super launcher.
 PLUGIN="$HOME/.local/share/pop-launcher/plugins/emoji"
-if [ -f launcher/target/release/cosmic-emoji-launcher ]; then
-    install -Dm755 launcher/target/release/cosmic-emoji-launcher "$PLUGIN/cosmic-emoji-launcher"
-fi
+install -Dm755 launcher/target/release/cosmic-ext-emoji-launcher "$PLUGIN/cosmic-ext-emoji-launcher"
 install -Dm644 res/plugin.ron "$PLUGIN/plugin.ron"
+
+# Remove what versions before the rename (cosmic-emoji-picker) installed.
+# --bind-shortcut moved the old shortcut; recent emoji move on the first run.
+OLD_ID=io.github.urdadx.CosmicEmojiPicker
+rm -f "$HOME/.local/bin/cosmic-emoji-picker" \
+    "$HOME/.local/share/applications/$OLD_ID.desktop" \
+    "$HOME/.local/share/icons/hicolor/scalable/apps/$OLD_ID.svg" \
+    "$PLUGIN/cosmic-emoji-launcher"
+find "$HOME/.local/share/icons/hicolor/64x64/emotes" -maxdepth 1 -name 'cosmic-emoji-*.png' -delete
+gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 pkill -x pop-launcher 2>/dev/null || true  # the launcher restarts it with the new plugin
 
 echo "Installed $BIN and the launcher plugin (type: emoji <words>)"

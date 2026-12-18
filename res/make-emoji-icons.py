@@ -3,7 +3,7 @@
 
 The COSMIC launcher draws result text with its own font fallback, which can
 pick a black-and-white font for some emoji. Icons are images, so the launcher
-plugin shows each emoji as an icon named cosmic-emoji-<codepoints> instead.
+plugin shows each emoji as an icon named cosmic-ext-emoji-<codepoints> instead.
 
 Usage: make-emoji-icons.py <output dir>
 """
@@ -19,7 +19,7 @@ SIZE = 64
 
 def icon_name(glyph: str) -> str:
     # Must match icon_name() in src/emoji.rs.
-    return "cosmic-emoji-" + "_".join(f"{ord(c):x}" for c in glyph)
+    return "cosmic-ext-emoji-" + "_".join(f"{ord(c):x}" for c in glyph)
 
 
 def emoji_list():

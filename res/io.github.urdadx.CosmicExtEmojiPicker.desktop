@@ -2,8 +2,8 @@
 Type=Application
 Name=Emoji Picker
 Comment=Search and insert emoji
-Exec=cosmic-emoji-picker
-Icon=io.github.urdadx.CosmicEmojiPicker
+Exec=cosmic-ext-emoji-picker
+Icon=io.github.urdadx.CosmicExtEmojiPicker
 Terminal=false
 Categories=Utility;
 Keywords=emoji;emoticon;smiley;symbol;

@@ -14,7 +14,7 @@ use emoji::{Emoji, Recents};
 use serde::{Deserialize, Serialize};
 
 const MAX_RESULTS: usize = 24;
-const APP_ICON: &str = "io.github.urdadx.CosmicEmojiPicker";
+const APP_ICON: &str = "io.github.urdadx.CosmicExtEmojiPicker";
 
 #[derive(Deserialize)]
 enum Request {

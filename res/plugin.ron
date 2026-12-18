@@ -7,7 +7,7 @@
         priority: High,
         isolate_with: "^(?i:emoji|:).*",
     ),
-    bin: (path: "cosmic-emoji-launcher"),
-    icon: Name("io.github.urdadx.CosmicEmojiPicker"),
+    bin: (path: "cosmic-ext-emoji-launcher"),
+    icon: Name("io.github.urdadx.CosmicExtEmojiPicker"),
     history: false,
 )

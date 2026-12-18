@@ -1,5 +1,5 @@
 [package]
-name = "cosmic-emoji-picker"
+name = "cosmic-ext-emoji-picker"
 version = "0.1.2"
 edition = "2021"
 description = "A small native emoji picker for the COSMIC desktop"
@@ -25,7 +25,7 @@ strip = true
 path = "src/lib.rs"
 
 [[bin]]
-name = "cosmic-emoji-picker"
+name = "cosmic-ext-emoji-picker"
 path = "src/main.rs"
 
 # The launcher plugin has its own project in launcher/ (no libcosmic).

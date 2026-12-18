@@ -5,7 +5,7 @@
 //! to the clipboard. With `--copy-only` it is only copied. Esc closes the
 //! picker.
 
-use cosmic_emoji_picker::emoji;
+use cosmic_ext_emoji_picker::emoji;
 
 mod shortcut;
 
@@ -48,7 +48,7 @@ const CATEGORIES: &[(&str, Option<&str>)] = &[
 fn main() -> cosmic::iced::Result {
     if std::env::args().skip(1).any(|a| a == "--bind-shortcut") {
         if let Err(err) = shortcut::bind() {
-            eprintln!("cosmic-emoji-picker: {err}");
+            eprintln!("cosmic-ext-emoji-picker: {err}");
             std::process::exit(1);
         }
         return Ok(());
@@ -118,7 +118,7 @@ impl Application for Picker {
     type Flags = bool;
     type Message = Message;
 
-    const APP_ID: &'static str = "io.github.urdadx.CosmicEmojiPicker";
+    const APP_ID: &'static str = "io.github.urdadx.CosmicExtEmojiPicker";
 
     fn core(&self) -> &Core {
         &self.core

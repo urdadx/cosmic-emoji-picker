@@ -49,7 +49,7 @@ impl Emoji {
 /// "Component" group (bare skin tones and hair styles), then the kaomoji.
 pub fn load() -> Vec<Emoji> {
     let text = fs::read_to_string(EMOJI_TEST).unwrap_or_else(|_| {
-        eprintln!("cosmic-emoji-picker: cannot read {EMOJI_TEST}");
+        eprintln!("cosmic-ext-emoji-picker: cannot read {EMOJI_TEST}");
         String::new()
     });
 
@@ -207,11 +207,11 @@ pub fn search(all: &[Emoji], query: &str, limit: usize) -> Vec<usize> {
     hits.into_iter().take(limit).map(|(_, i)| i).collect()
 }
 
-/// Icon name for an emoji's pre-drawn colour image, e.g. `cosmic-emoji-1f389`.
+/// Icon name for an emoji's pre-drawn colour image, e.g. `cosmic-ext-emoji-1f389`.
 /// Must match icon_name() in res/make-emoji-icons.py.
 pub fn icon_name(glyph: &str) -> String {
     let codepoints: Vec<String> = glyph.chars().map(|c| format!("{:x}", c as u32)).collect();
-    format!("cosmic-emoji-{}", codepoints.join("_"))
+    format!("cosmic-ext-emoji-{}", codepoints.join("_"))
 }
 
 /// Insert text into the window that has focus once the picker or launcher
@@ -247,7 +247,7 @@ fn paste() {
         .stderr(Stdio::null())
         .spawn();
     if let Err(err) = pasted {
-        eprintln!("cosmic-emoji-picker: cannot run wtype, only copied: {err}");
+        eprintln!("cosmic-ext-emoji-picker: cannot run wtype, only copied: {err}");
     }
 }
 
@@ -275,12 +275,12 @@ fn copy_to_clipboard(text: &str, primary: bool) {
             // the text is offered before the paste.
             let _ = child.wait();
         }
-        Err(err) => eprintln!("cosmic-emoji-picker: cannot run wl-copy: {err}"),
+        Err(err) => eprintln!("cosmic-ext-emoji-picker: cannot run wl-copy: {err}"),
     }
 }
 
 /// Most recently picked emoji, newest first, kept in
-/// ~/.local/state/cosmic-emoji-picker/recent.
+/// ~/.local/state/cosmic-ext-emoji-picker/recent.
 pub struct Recents {
     path: Option<PathBuf>,
     items: Vec<String>,
@@ -288,10 +288,17 @@ pub struct Recents {
 
 impl Recents {
     pub fn load() -> Self {
-        let path = std::env::var_os("XDG_STATE_HOME")
+        let state = std::env::var_os("XDG_STATE_HOME")
             .map(PathBuf::from)
-            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")))
-            .map(|dir| dir.join("cosmic-emoji-picker").join("recent"));
+            .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/state")));
+        let path = state.as_ref().map(|dir| dir.join("cosmic-ext-emoji-picker").join("recent"));
+        // Keep the recents saved before the rename (cosmic-emoji-picker).
+        if let (Some(dir), Some(path)) = (&state, &path) {
+            let old = dir.join("cosmic-emoji-picker");
+            if !path.exists() && old.join("recent").exists() {
+                let _ = fs::rename(&old, path.parent().unwrap_or(dir));
+            }
+        }
         let items = path
             .as_ref()
             .and_then(|p| fs::read_to_string(p).ok())
