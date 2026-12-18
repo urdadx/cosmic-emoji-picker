@@ -7,6 +7,8 @@
 
 use cosmic_emoji_picker::emoji;
 
+mod shortcut;
+
 use cosmic::app::{Core, Settings, Task};
 use cosmic::iced::keyboard::{key::Named, Key};
 use cosmic::iced::{event, Event, Length, Size, Subscription};
@@ -44,6 +46,13 @@ const CATEGORIES: &[(&str, Option<&str>)] = &[
 ];
 
 fn main() -> cosmic::iced::Result {
+    if std::env::args().skip(1).any(|a| a == "--bind-shortcut") {
+        if let Err(err) = shortcut::bind() {
+            eprintln!("cosmic-emoji-picker: {err}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
     let settings = Settings::default()
         .size(Size::new(440.0, 470.0))
         .resizable(None)

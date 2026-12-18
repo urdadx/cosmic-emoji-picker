@@ -34,9 +34,8 @@ gtk-update-icon-cache -f -t "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 |
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
 
 # Super + . opens the picker (overrides the duplicate zoom-in key; Super + = still zooms).
-SHORTCUTS="$HOME/.config/cosmic/com.system76.CosmicSettings.Shortcuts/v1/custom"
-mkdir -p "$(dirname "$SHORTCUTS")"
-printf '{\n    (modifiers: [Super], key: "period"): Spawn("%s"),\n}' "$BIN" > "$SHORTCUTS"
+# Added to your custom shortcuts; the ones already there are kept.
+"$BIN" --bind-shortcut || echo "Shortcut not set; bind $BIN in Settings > Keyboard > Keyboard shortcuts." >&2
 
 # Launcher plugin: "emoji <words>" or ":<words>" in the Super launcher.
 PLUGIN="$HOME/.local/share/pop-launcher/plugins/emoji"
@@ -46,4 +45,4 @@ fi
 install -Dm644 res/plugin.ron "$PLUGIN/plugin.ron"
 pkill -x pop-launcher 2>/dev/null || true  # the launcher restarts it with the new plugin
 
-echo "Installed $BIN (Super + .) and the launcher plugin (type: emoji <words>)"
+echo "Installed $BIN and the launcher plugin (type: emoji <words>)"
